@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M1A2 Abrams SEPv3 // Tactical 3D CAD & Simulation</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- Top Tactical Telemetry Header -->
+  <header class="hud-header">
+    <div class="brand">
+      <span class="badge">M1A2 ABRAMS SEPv3</span>
+      <span class="subtitle">TACTICAL CAD &amp; SIMULATION VIEWER</span>
+    </div>
+    <div class="telemetry-bar">
+      <div class="telem-item">
+        <span class="telem-label">AZIMUTH</span>
+        <span id="telem-az" class="telem-val">0.0°</span>
+      </div>
+      <div class="telem-item">
+        <span class="telem-label">ELEVATION</span>
+        <span id="telem-el" class="telem-val">+2.0°</span>
+      </div>
+      <div class="telem-item">
+        <span class="telem-label">SPEED</span>
+        <span id="telem-speed" class="telem-val">0.0 km/h</span>
+      </div>
+      <div class="telem-item">
+        <span class="telem-label">TRIANGLES</span>
+        <span id="telem-tris" class="telem-val">--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Camera Preset Bar (Bottom Center) -->
+  <nav class="camera-bar" aria-label="Camera Presets">
+    <button class="cam-btn active" data-cam="hero">3/4 Hero</button>
+    <button class="cam-btn" data-cam="glacis">Front NGAP &amp; Driver</button>
+    <button class="cam-btn" data-cam="mantlet">M256 &amp; Mantlet</button>
+    <button class="cam-btn" data-cam="crows">CROWS-LP &amp; Roof</button>
+    <button class="cam-btn" data-cam="trophy">Trophy HV &amp; Bustle</button>
+    <button class="cam-btn" data-cam="engine">Engine &amp; Exhaust</button>
+    <button class="cam-btn" data-cam="tracks">T158LL &amp; Sprocket</button>
+    <button class="cam-btn" data-cam="sight">Gunner Sight</button>
+  </nav>
+
+  <!-- Right Control Drawer -->
+  <aside class="control-panel">
+    <div class="panel-header">
+      <span>WEAPON &amp; VEHICLE CONTROLS</span>
+      <button id="btn-toggle-panel" class="mini-btn" title="Collapse Panel">_</button>
+    </div>
+
+    <div id="panel-body" class="panel-body">
+      <button id="btn-fire" class="fire-btn">FIRE 120MM M256 [SPACE]</button>
+
+      <div class="control-group">
+        <div class="slider-row">
+          <label for="slider-az">Turret Traverse</label>
+          <span id="val-az" class="mono">0°</span>
+        </div>
+        <input id="slider-az" type="range" min="-180" max="180" step="0.5" value="0" />
+
+        <div class="slider-row">
+          <label for="slider-el">Gun Elevation</label>
+          <span id="val-el" class="mono">+2°</span>
+        </div>
+        <input id="slider-el" type="range" min="-10" max="20" step="0.5" value="2" />
+
+        <div class="slider-row">
+          <label for="slider-explode">Exploded CAD View</label>
+          <span id="val-explode" class="mono">0%</span>
+        </div>
+        <input id="slider-explode" type="range" min="0" max="100" step="1" value="0" />
+      </div>
+
+      <div class="control-group">
+        <div class="group-title">CARC CAMOUFLAGE</div>
+        <div class="seg-row" id="camo-group">
+          <button class="seg-btn active" data-camo="desert">Desert Tan</button>
+          <button class="seg-btn" data-camo="nato">NATO 3-Color</button>
+          <button class="seg-btn" data-camo="euro">Euro Green</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="group-title">ENVIRONMENT</div>
+        <div class="seg-row" id="env-group">
+          <button class="seg-btn active" data-env="proving">Proving Ground</button>
+          <button class="seg-btn" data-env="hangar">Tactical Hangar</button>
+        </div>
+      </div>
+
+      <div class="control-group toggles-grid">
+        <label class="toggle-item">
+          <input id="chk-trophy" type="checkbox" checked />
+          <span>Trophy HV APS</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chk-arat" type="checkbox" checked />
+          <span>ARAT-1 ERA</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chk-skirts" type="checkbox" checked />
+          <span>Side Skirts</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chk-stowage" type="checkbox" checked />
+          <span>Bustle Stowage</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chk-scan" type="checkbox" checked />
+          <span>CITV / CROWS Scan</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chk-hatches" type="checkbox" />
+          <span>Crew Hatches Open</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chk-wireframe" type="checkbox" />
+          <span>CAD Wireframe</span>
+        </label>
+      </div>
+
+      <div class="kbd-legend">
+        <div><kbd>W</kbd><kbd>S</kbd> Drive &nbsp; <kbd>A</kbd><kbd>D</kbd> Steer</div>
+        <div><kbd>←</kbd><kbd>→</kbd> Traverse &nbsp; <kbd>↑</kbd><kbd>↓</kbd> Elevate &nbsp; <kbd>Space</kbd> Fire</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Gunner Sight Crosshair Overlay (shown in Gunner Sight mode) -->
+  <div id="sight-reticle" class="sight-reticle hidden" aria-hidden="true">
+    <div class="reticle-ring"></div>
+    <div class="reticle-h"></div>
+    <div class="reticle-v"></div>
+    <div class="reticle-tag">GPS THERMAL / LRF READY — 120MM M829A4 SABOT</div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
